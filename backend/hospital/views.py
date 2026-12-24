@@ -13,7 +13,7 @@ from .serializers import (
     DoctorSerializer, PatientSerializer, AppointmentSerializer,
     ReportSerializer, PaymentSerializer,
 )
-from .permissions import IsAdminUserOrGet, IsAuthenticatedForPostOtherwiseAdmin
+from .permissions import DoctorPermission, AppointmentPermission
 
 # Create your views here.
 class AdminView(APIView):
@@ -21,7 +21,7 @@ class AdminView(APIView):
     
     
 class DoctorView(AdminView):
-    permission_classes = [IsAdminUserOrGet]
+    permission_classes = [DoctorPermission]
 
     def get(self, request):
         doctors = Doctor.objects.all().order_by("id")
@@ -96,7 +96,7 @@ class PatientDetailView(AdminView):
     
     
 class AppointmentView(AdminView):
-    permission_classes = [IsAuthenticatedForPostOtherwiseAdmin]
+    permission_classes = [AppointmentPermission]
 
     def get(self, request):
         appointments = Appointment.objects.all().order_by("-date", "-time")
