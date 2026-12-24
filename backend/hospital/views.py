@@ -4,7 +4,6 @@ from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404
 from django.utils.dateparse import parse_date
 from rest_framework import status
-from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -13,11 +12,16 @@ from .serializers import (
     DoctorSerializer, PatientSerializer, AppointmentSerializer,
     ReportSerializer, PaymentSerializer,
 )
-from .permissions import DoctorPermission, AppointmentPermission
+from .permissions import (
+    AdminPermission,
+    AppointmentPermission,
+    DoctorPermission,
+    PublicPermission,
+)
 
 # Create your views here.
 class AdminView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [AdminPermission]
     
     
 class DoctorView(AdminView):
@@ -127,7 +131,7 @@ class AppointmentView(AdminView):
 
 
 class AvailabilityView(APIView):
-    permission_classes = [AllowAny]
+    permission_classes = [PublicPermission]
 
     def get(self, request):
         selected_date = parse_date(request.query_params.get("date", ""))
